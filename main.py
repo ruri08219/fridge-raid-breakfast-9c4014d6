@@ -5,6 +5,7 @@ Writes the recipe to /output/entry.txt. Stdlib only.
 One pan, $1.30, 8 minutes, ~30g protein per serving.
 """
 import os
+import stat
 
 RECIPE = """The Bailout Beans — ~30g protein, $1.30, 1 pan, 8 minutes.
 
@@ -29,6 +30,11 @@ def main():
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(text)
     os.chmod(out_path, 0o644)
+    # Self-verify: read the file back, compare bytes, assert readable mode.
+    with open(out_path, "rb") as f:
+        written = f.read()
+    assert written == text.encode("utf-8"), "written bytes differ"
+    assert stat.S_IMODE(os.stat(out_path).st_mode) == 0o644, "mode is not 0644"
     print("wrote %s: %d chars" % (out_path, len(text)))
 
 
